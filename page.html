@@ -492,7 +492,7 @@ summary{font:600 16px var(--body)}
   #map.in-l,#live.in-l{animation:inL .32s var(--ease)}
   @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
   .chips,.shipinfo,.readout,.facts div{animation:pop .28s var(--ease)}
-  #cursor{transition:transform .12s linear}
+  #cursor{transition:none}
 }
 /* top: conditions first */
 .top{align-items:start}
@@ -861,6 +861,14 @@ html[data-theme=dark] .stop.next{background:linear-gradient(160deg,rgba(47,179,1
 html[data-theme=dark] .next .tag,html[data-theme=dark] .stop .dcap{color:#8BE3B0}
 .tl b{flex:none;width:140px;min-width:0;white-space:nowrap;text-align:left;font-variant-numeric:tabular-nums}
 @media (max-width:640px){.tl b{width:124px}}
+/* readout under the chart: every line is reserved and never wraps, so the card keeps one height while the cursor moves */
+.readout{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px}
+.readout .t{grid-column:1/-1;grid-row:1;padding-right:130px;white-space:nowrap}
+.readout .t span,.readout div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.readout .t span{min-height:1.2em}
+.readout em{min-height:1.3em;overflow:hidden;text-overflow:ellipsis}
+.readout .btn{grid-column:1/-1;grid-row:1;justify-self:end;align-self:center}
+@media (max-width:640px){.readout{grid-template-columns:1fr 1fr}}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -1559,10 +1567,10 @@ function renderReadout(t, live) {
   const where = r.phase === "drake_s" || r.phase === "drake_n" ? "Drake Passage" : r.phase === "antarctica" ? (r.place && r.place !== "Ship now" ? r.place : "Antarctica") : "Beagle Channel";
   $("readout").innerHTML = `<div class="t">${live ? "Now" : tBoth(t)}<span>${esc(where)}${r.past && !live ? ", already sailed" : ""}</span></div>
     <div><span>Ride</span><b><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${LV[lv].c};margin-right:6px"></i>${sh ? "Sheltered" : LV[lv].k}</b><em>${sh && lv ? "windy" : ""}</em></div>
-    <div><span>${sh ? "Open-sea waves nearby" : "Waves"}</span><b>${U.wave(r.wave)}</b><em>${r.period ? `every ${Math.round(r.period)} s` : ""}</em></div>
+    <div><span>${sh ? "Open sea" : "Waves"}</span><b>${U.wave(r.wave)}</b><em>${r.period ? `every ${Math.round(r.period)} s` : ""}</em></div>
     <div><span>Wind</span><b>${U.wind(r.wind)}</b><em>gusts ${U.wind(r.gust)}</em></div>
     <div><span>Air</span><b>${U.temp(r.temp)}</b><em>Feels ${U.temp(r.feels)}</em></div>
-    <button class="btn" id="tonow" ${live ? "hidden" : ""}>Back to now</button>`;
+    <button class="btn" id="tonow" ${live ? 'style="visibility:hidden"' : ""}>Back to now</button>`;
   const b = $("tonow"); if (b) b.onclick = () => { selT = null; renderSel(); };
 }
 
